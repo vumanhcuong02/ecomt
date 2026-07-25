@@ -133,8 +133,28 @@
   status = 200
 
 [[redirects]]
-  from = "/bai-viet-an-ngon-ninh-hoa"
-  to = "/bai-viet-an-ngon-ninh-hoa.html"
+  from = "/bai-viet-seo-map-taxi-ninh-hoa"
+  to = "/bai-viet-seo-map-taxi-ninh-hoa.html"
+  status = 200
+
+[[redirects]]
+  from = "/bai-viet-xe-dich-vu-ninh-hoa"
+  to = "/bai-viet-xe-dich-vu-ninh-hoa.html"
+  status = 200
+
+[[redirects]]
+  from = "/bai-viet-xe-hop-dong-ninh-hoa"
+  to = "/bai-viet-xe-hop-dong-ninh-hoa.html"
+  status = 200
+
+[[redirects]]
+  from = "/bai-viet-cho-thue-xe-tu-lai"
+  to = "/bai-viet-cho-thue-xe-tu-lai.html"
+  status = 200
+
+[[redirects]]
+  from = "/bai-viet-taxi-ninh-hoa"
+  to = "/bai-viet-taxi-ninh-hoa.html"
   status = 200
 
 [[redirects]]
