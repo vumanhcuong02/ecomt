@@ -1,4 +1,4 @@
-const CACHE = 'ecmt-v1';
+const CACHE = 'ecmt-v2';
 const FILES = [
   '/', 'index.html', 'style.css', 'common.css', 'common.js',
   'assets/fontawesome/css/all.min.css'
