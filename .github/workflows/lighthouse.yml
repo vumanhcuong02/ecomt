@@ -1,0 +1,132 @@
+name: Lighthouse CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production CSS
+        run: npm run build
+
+      - name: Start HTTP server
+        run: npx serve . -p 3000 &
+
+      - name: Wait for server
+        run: sleep 5
+
+      - name: Run Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v11
+        with:
+          urls: |
+            http://localhost:3000
+            http://localhost:3000/gioi-thieu.html
+            http://localhost:3000/dich-vu.html
+            http://localhost:3000/thue-xe.html
+            http://localhost:3000/lien-he.html
+          budgetPath: ./lighthouse-budget.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+      - name: Upload Lighthouse Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: .lighthouseci/
+          retention-days: 7
+
+      - name: Comment PR with Results
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const reportDir = '.lighthouseci';
+            if (fs.existsSync(reportDir)) {
+              const files = fs.readdirSync(reportDir);
+              const htmlFile = files.find(f => f.endsWith('.html'));
+              if (htmlFile) {
+                const reportPath = path.join(reportDir, htmlFile);
+                const report = fs.readFileSync(reportPath, 'utf8');
+                const scores = report.match(/<td class="lh-gauge__percentage">(\d+)%<\/td>/g);
+                if (scores) {
+                  const perf = scores[0]?.match(/\d+/)?.[0];
+                  const a11y = scores[1]?.match(/\d+/)?.[0];
+                  const bp = scores[2]?.match(/\d+/)?.[0];
+                  const seo = scores[3]?.match(/\d+/)?.[0];
+                  const body = `## 🏁 Lighthouse CI Results
+| Category | Score |
+|----------|-------|
+| Performance | ${perf}% |
+| Accessibility | ${a11y}% |
+| Best Practices | ${bp}% |
+| SEO | ${seo}% |
+
+[View Full Report](${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID})`;
+                  github.rest.issues.createComment({
+                    issue_number: context.issue.number,
+                    owner: context.repo.owner,
+                    repo: context.repo.repo,
+                    body
+                  });
+                }
+              }
+            }
+
+      - name: Fail if Performance < 90
+        if: always()
+        run: |
+          REPORT=$(find .lighthouseci -name '*.html' | head -1)
+          if [ -f "$REPORT" ]; then
+            PERF=$(grep -o '<td class="lh-gauge__percentage">[0-9]*%</td>' "$REPORT" | head -1 | grep -o '[0-9]*')
+            echo "Performance Score: $PERF"
+            if [ "$PERF" -lt 90 ]; then
+              echo "::error::Performance score $PERF is below threshold 90"
+              exit 1
+            fi
+          fi
+
+      - name: Fail if Accessibility < 90
+        if: always()
+        run: |
+          REPORT=$(find .lighthouseci -name '*.html' | head -1)
+          if [ -f "$REPORT" ]; then
+            A11Y=$(grep -o '<td class="lh-gauge__percentage">[0-9]*%</td>' "$REPORT" | sed -n '2p' | grep -o '[0-9]*')
+            echo "Accessibility Score: $A11Y"
+            if [ "$A11Y" -lt 90 ]; then
+              echo "::error::Accessibility score $A11Y is below threshold 90"
+              exit 1
+            fi
+          fi
+
+      - name: Fail if SEO < 90
+        if: always()
+        run: |
+          REPORT=$(find .lighthouseci -name '*.html' | head -1)
+          if [ -f "$REPORT" ]; then
+            SEO=$(grep -o '<td class="lh-gauge__percentage">[0-9]*%</td>' "$REPORT" | sed -n '4p' | grep -o '[0-9]*')
+            echo "SEO Score: $SEO"
+            if [ "$SEO" -lt 90 ]; then
+              echo "::error::SEO score $SEO is below threshold 90"
+              exit 1
+            fi
+          fi
+"

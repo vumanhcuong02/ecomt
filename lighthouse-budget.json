@@ -1,0 +1,35 @@
+{
+  "ci": {
+    "collect": {
+      "numberOfRuns": 3,
+      "startServerCommand": "npx serve . -p 3000",
+      "url": [
+        "http://localhost:3000",
+        "http://localhost:3000/gioi-thieu.html",
+        "http://localhost:3000/dich-vu.html",
+        "http://localhost:3000/thue-xe.html",
+        "http://localhost:3000/lien-he.html"
+      ]
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", {"minScore": 0.9}],
+        "categories:accessibility": ["error", {"minScore": 0.9}],
+        "categories:best-practices": ["error", {"minScore": 0.9}],
+        "categories:seo": ["error", {"minScore": 0.9}],
+        "categories:pwa": ["warn", {"minScore": 0.7}],
+        "first-contentful-paint": ["error", {"maxNumericValue": 1800}],
+        "largest-contentful-paint": ["error", {"maxNumericValue": 2500}],
+        "cumulative-layout-shift": ["error", {"maxNumericValue": 0.1}],
+        "total-blocking-time": ["error", {"maxNumericValue": 200}],
+        "interactive": ["error", {"maxNumericValue": 3500}],
+        "redirects": ["off"],
+        "viewport": ["off"],
+        "document-title": ["off"]
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}

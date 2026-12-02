@@ -9,6 +9,8 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4"
+  },
+  "dependencies": {
+    "sharp": "^0.35.5"
   }
 }
-
